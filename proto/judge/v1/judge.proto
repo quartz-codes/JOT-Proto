@@ -13,7 +13,7 @@ message JudgeRequest {
   int64 request_id = 1; // Unique ID for each Judge request. Must match JudgeEvent.request_id in the response.
   int64 submission_id = 2; // Unique ID for each submission. A single submission can be judged multiple times due to rejudging. Must match JudgeEvent.submission_id in the response.
   int64 problem_id = 3;
-  map<int64, Subproblem> subproblems= 4;
+  map<int64, Subproblem> subproblems = 4;
   Language language = 5;
   string source_code = 6;
   uint64 compile_time_ms_limit = 7;
