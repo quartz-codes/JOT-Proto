@@ -20,6 +20,7 @@ message JudgeRequest {
   uint64 build_artifact_bytes_limit = 8;
   uint64 instruction_count_limit = 9;
   uint64 memory_bytes_limit = 10;
+  float output_bytes_limit_multiplier = 11;
 }
 
 message Subproblem {
@@ -93,6 +94,7 @@ message SubproblemVerdict {
     SubproblemWrongAnswer wrong_answer = 2;
     SubproblemTLE time_limit_exceeded = 3;
     SubproblemMLE memory_limit_exceeded = 4;
+    SubproblemOLE output_size_limit_exceeded = 6;
     SubproblemRuntimeError runtime_error = 5;
   }
 }
@@ -111,6 +113,10 @@ message SubproblemTLE {
 
 message SubproblemMLE {
   uint64 max_memory_bytes = 1;
+}
+
+message SubproblemOLE {
+  uint64 max_output_bytes = 1;
 }
 
 message SubproblemRuntimeError {

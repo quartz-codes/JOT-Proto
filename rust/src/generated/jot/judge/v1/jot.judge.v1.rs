@@ -26,6 +26,8 @@ pub struct JudgeRequest {
     pub instruction_count_limit: u64,
     #[prost(uint64, tag = "10")]
     pub memory_bytes_limit: u64,
+    #[prost(float, tag = "11")]
+    pub output_bytes_limit_multiplier: f32,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Subproblem {
@@ -107,7 +109,7 @@ pub struct JudgeComplete {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubproblemVerdict {
-    #[prost(oneof = "subproblem_verdict::SubproblemVerdict", tags = "1, 2, 3, 4, 5")]
+    #[prost(oneof = "subproblem_verdict::SubproblemVerdict", tags = "1, 2, 3, 4, 6, 5")]
     pub subproblem_verdict: ::core::option::Option<subproblem_verdict::SubproblemVerdict>,
 }
 /// Nested message and enum types in `SubproblemVerdict`.
@@ -122,6 +124,8 @@ pub mod subproblem_verdict {
         TimeLimitExceeded(super::SubproblemTle),
         #[prost(message, tag = "4")]
         MemoryLimitExceeded(super::SubproblemMle),
+        #[prost(message, tag = "6")]
+        OutputSizeLimitExceeded(super::SubproblemOle),
         #[prost(message, tag = "5")]
         RuntimeError(super::SubproblemRuntimeError),
     }
@@ -145,6 +149,11 @@ pub struct SubproblemTle {
 pub struct SubproblemMle {
     #[prost(uint64, tag = "1")]
     pub max_memory_bytes: u64,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SubproblemOle {
+    #[prost(uint64, tag = "1")]
+    pub max_output_bytes: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubproblemRuntimeError {

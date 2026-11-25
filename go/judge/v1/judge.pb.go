@@ -165,18 +165,19 @@ func (Language) EnumDescriptor() ([]byte, []int) {
 type JudgeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Set by the backend to correlate the request, stream, and logs.
-	RequestId               int64                 `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`          // Unique ID for each Judge request. Must match JudgeEvent.request_id in the response.
-	SubmissionId            int64                 `protobuf:"varint,2,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"` // Unique ID for each submission. A single submission can be judged multiple times due to rejudging. Must match JudgeEvent.submission_id in the response.
-	ProblemId               int64                 `protobuf:"varint,3,opt,name=problem_id,json=problemId,proto3" json:"problem_id,omitempty"`
-	Subproblems             map[int64]*Subproblem `protobuf:"bytes,4,rep,name=subproblems,proto3" json:"subproblems,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Language                Language              `protobuf:"varint,5,opt,name=language,proto3,enum=jot.judge.v1.Language" json:"language,omitempty"`
-	SourceCode              string                `protobuf:"bytes,6,opt,name=source_code,json=sourceCode,proto3" json:"source_code,omitempty"`
-	CompileTimeMsLimit      uint64                `protobuf:"varint,7,opt,name=compile_time_ms_limit,json=compileTimeMsLimit,proto3" json:"compile_time_ms_limit,omitempty"`
-	BuildArtifactBytesLimit uint64                `protobuf:"varint,8,opt,name=build_artifact_bytes_limit,json=buildArtifactBytesLimit,proto3" json:"build_artifact_bytes_limit,omitempty"`
-	InstructionCountLimit   uint64                `protobuf:"varint,9,opt,name=instruction_count_limit,json=instructionCountLimit,proto3" json:"instruction_count_limit,omitempty"`
-	MemoryBytesLimit        uint64                `protobuf:"varint,10,opt,name=memory_bytes_limit,json=memoryBytesLimit,proto3" json:"memory_bytes_limit,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	RequestId                  int64                 `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`          // Unique ID for each Judge request. Must match JudgeEvent.request_id in the response.
+	SubmissionId               int64                 `protobuf:"varint,2,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"` // Unique ID for each submission. A single submission can be judged multiple times due to rejudging. Must match JudgeEvent.submission_id in the response.
+	ProblemId                  int64                 `protobuf:"varint,3,opt,name=problem_id,json=problemId,proto3" json:"problem_id,omitempty"`
+	Subproblems                map[int64]*Subproblem `protobuf:"bytes,4,rep,name=subproblems,proto3" json:"subproblems,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Language                   Language              `protobuf:"varint,5,opt,name=language,proto3,enum=jot.judge.v1.Language" json:"language,omitempty"`
+	SourceCode                 string                `protobuf:"bytes,6,opt,name=source_code,json=sourceCode,proto3" json:"source_code,omitempty"`
+	CompileTimeMsLimit         uint64                `protobuf:"varint,7,opt,name=compile_time_ms_limit,json=compileTimeMsLimit,proto3" json:"compile_time_ms_limit,omitempty"`
+	BuildArtifactBytesLimit    uint64                `protobuf:"varint,8,opt,name=build_artifact_bytes_limit,json=buildArtifactBytesLimit,proto3" json:"build_artifact_bytes_limit,omitempty"`
+	InstructionCountLimit      uint64                `protobuf:"varint,9,opt,name=instruction_count_limit,json=instructionCountLimit,proto3" json:"instruction_count_limit,omitempty"`
+	MemoryBytesLimit           uint64                `protobuf:"varint,10,opt,name=memory_bytes_limit,json=memoryBytesLimit,proto3" json:"memory_bytes_limit,omitempty"`
+	OutputBytesLimitMultiplier float32               `protobuf:"fixed32,11,opt,name=output_bytes_limit_multiplier,json=outputBytesLimitMultiplier,proto3" json:"output_bytes_limit_multiplier,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *JudgeRequest) Reset() {
@@ -275,6 +276,13 @@ func (x *JudgeRequest) GetInstructionCountLimit() uint64 {
 func (x *JudgeRequest) GetMemoryBytesLimit() uint64 {
 	if x != nil {
 		return x.MemoryBytesLimit
+	}
+	return 0
+}
+
+func (x *JudgeRequest) GetOutputBytesLimitMultiplier() float32 {
+	if x != nil {
+		return x.OutputBytesLimitMultiplier
 	}
 	return 0
 }
@@ -827,6 +835,7 @@ type SubproblemVerdict struct {
 	//	*SubproblemVerdict_WrongAnswer
 	//	*SubproblemVerdict_TimeLimitExceeded
 	//	*SubproblemVerdict_MemoryLimitExceeded
+	//	*SubproblemVerdict_OutputSizeLimitExceeded
 	//	*SubproblemVerdict_RuntimeError
 	SubproblemVerdict isSubproblemVerdict_SubproblemVerdict `protobuf_oneof:"subproblem_verdict"`
 	unknownFields     protoimpl.UnknownFields
@@ -906,6 +915,15 @@ func (x *SubproblemVerdict) GetMemoryLimitExceeded() *SubproblemMLE {
 	return nil
 }
 
+func (x *SubproblemVerdict) GetOutputSizeLimitExceeded() *SubproblemOLE {
+	if x != nil {
+		if x, ok := x.SubproblemVerdict.(*SubproblemVerdict_OutputSizeLimitExceeded); ok {
+			return x.OutputSizeLimitExceeded
+		}
+	}
+	return nil
+}
+
 func (x *SubproblemVerdict) GetRuntimeError() *SubproblemRuntimeError {
 	if x != nil {
 		if x, ok := x.SubproblemVerdict.(*SubproblemVerdict_RuntimeError); ok {
@@ -935,6 +953,10 @@ type SubproblemVerdict_MemoryLimitExceeded struct {
 	MemoryLimitExceeded *SubproblemMLE `protobuf:"bytes,4,opt,name=memory_limit_exceeded,json=memoryLimitExceeded,proto3,oneof"`
 }
 
+type SubproblemVerdict_OutputSizeLimitExceeded struct {
+	OutputSizeLimitExceeded *SubproblemOLE `protobuf:"bytes,6,opt,name=output_size_limit_exceeded,json=outputSizeLimitExceeded,proto3,oneof"`
+}
+
 type SubproblemVerdict_RuntimeError struct {
 	RuntimeError *SubproblemRuntimeError `protobuf:"bytes,5,opt,name=runtime_error,json=runtimeError,proto3,oneof"`
 }
@@ -946,6 +968,8 @@ func (*SubproblemVerdict_WrongAnswer) isSubproblemVerdict_SubproblemVerdict() {}
 func (*SubproblemVerdict_TimeLimitExceeded) isSubproblemVerdict_SubproblemVerdict() {}
 
 func (*SubproblemVerdict_MemoryLimitExceeded) isSubproblemVerdict_SubproblemVerdict() {}
+
+func (*SubproblemVerdict_OutputSizeLimitExceeded) isSubproblemVerdict_SubproblemVerdict() {}
 
 func (*SubproblemVerdict_RuntimeError) isSubproblemVerdict_SubproblemVerdict() {}
 
@@ -1125,6 +1149,50 @@ func (x *SubproblemMLE) GetMaxMemoryBytes() uint64 {
 	return 0
 }
 
+type SubproblemOLE struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	MaxOutputBytes uint64                 `protobuf:"varint,1,opt,name=max_output_bytes,json=maxOutputBytes,proto3" json:"max_output_bytes,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SubproblemOLE) Reset() {
+	*x = SubproblemOLE{}
+	mi := &file_judge_v1_judge_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubproblemOLE) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubproblemOLE) ProtoMessage() {}
+
+func (x *SubproblemOLE) ProtoReflect() protoreflect.Message {
+	mi := &file_judge_v1_judge_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubproblemOLE.ProtoReflect.Descriptor instead.
+func (*SubproblemOLE) Descriptor() ([]byte, []int) {
+	return file_judge_v1_judge_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *SubproblemOLE) GetMaxOutputBytes() uint64 {
+	if x != nil {
+		return x.MaxOutputBytes
+	}
+	return 0
+}
+
 type SubproblemRuntimeError struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ErrorMessage  string                 `protobuf:"bytes,1,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
@@ -1134,7 +1202,7 @@ type SubproblemRuntimeError struct {
 
 func (x *SubproblemRuntimeError) Reset() {
 	*x = SubproblemRuntimeError{}
-	mi := &file_judge_v1_judge_proto_msgTypes[14]
+	mi := &file_judge_v1_judge_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1146,7 +1214,7 @@ func (x *SubproblemRuntimeError) String() string {
 func (*SubproblemRuntimeError) ProtoMessage() {}
 
 func (x *SubproblemRuntimeError) ProtoReflect() protoreflect.Message {
-	mi := &file_judge_v1_judge_proto_msgTypes[14]
+	mi := &file_judge_v1_judge_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1159,7 +1227,7 @@ func (x *SubproblemRuntimeError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubproblemRuntimeError.ProtoReflect.Descriptor instead.
 func (*SubproblemRuntimeError) Descriptor() ([]byte, []int) {
-	return file_judge_v1_judge_proto_rawDescGZIP(), []int{14}
+	return file_judge_v1_judge_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SubproblemRuntimeError) GetErrorMessage() string {
@@ -1178,7 +1246,7 @@ type JudgeCompileError struct {
 
 func (x *JudgeCompileError) Reset() {
 	*x = JudgeCompileError{}
-	mi := &file_judge_v1_judge_proto_msgTypes[15]
+	mi := &file_judge_v1_judge_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1190,7 +1258,7 @@ func (x *JudgeCompileError) String() string {
 func (*JudgeCompileError) ProtoMessage() {}
 
 func (x *JudgeCompileError) ProtoReflect() protoreflect.Message {
-	mi := &file_judge_v1_judge_proto_msgTypes[15]
+	mi := &file_judge_v1_judge_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1203,7 +1271,7 @@ func (x *JudgeCompileError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JudgeCompileError.ProtoReflect.Descriptor instead.
 func (*JudgeCompileError) Descriptor() ([]byte, []int) {
-	return file_judge_v1_judge_proto_rawDescGZIP(), []int{15}
+	return file_judge_v1_judge_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *JudgeCompileError) GetCompilerDiagnostics() string {
@@ -1222,7 +1290,7 @@ type JudgeCompileTLE struct {
 
 func (x *JudgeCompileTLE) Reset() {
 	*x = JudgeCompileTLE{}
-	mi := &file_judge_v1_judge_proto_msgTypes[16]
+	mi := &file_judge_v1_judge_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1234,7 +1302,7 @@ func (x *JudgeCompileTLE) String() string {
 func (*JudgeCompileTLE) ProtoMessage() {}
 
 func (x *JudgeCompileTLE) ProtoReflect() protoreflect.Message {
-	mi := &file_judge_v1_judge_proto_msgTypes[16]
+	mi := &file_judge_v1_judge_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1247,7 +1315,7 @@ func (x *JudgeCompileTLE) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JudgeCompileTLE.ProtoReflect.Descriptor instead.
 func (*JudgeCompileTLE) Descriptor() ([]byte, []int) {
-	return file_judge_v1_judge_proto_rawDescGZIP(), []int{16}
+	return file_judge_v1_judge_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *JudgeCompileTLE) GetMaxCompileTimeMs() uint64 {
@@ -1266,7 +1334,7 @@ type JudgeCompileBLE struct {
 
 func (x *JudgeCompileBLE) Reset() {
 	*x = JudgeCompileBLE{}
-	mi := &file_judge_v1_judge_proto_msgTypes[17]
+	mi := &file_judge_v1_judge_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1278,7 +1346,7 @@ func (x *JudgeCompileBLE) String() string {
 func (*JudgeCompileBLE) ProtoMessage() {}
 
 func (x *JudgeCompileBLE) ProtoReflect() protoreflect.Message {
-	mi := &file_judge_v1_judge_proto_msgTypes[17]
+	mi := &file_judge_v1_judge_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1291,7 +1359,7 @@ func (x *JudgeCompileBLE) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JudgeCompileBLE.ProtoReflect.Descriptor instead.
 func (*JudgeCompileBLE) Descriptor() ([]byte, []int) {
-	return file_judge_v1_judge_proto_rawDescGZIP(), []int{17}
+	return file_judge_v1_judge_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *JudgeCompileBLE) GetMaxBuildArtifactBytes() uint64 {
@@ -1310,7 +1378,7 @@ type JudgeSystemError struct {
 
 func (x *JudgeSystemError) Reset() {
 	*x = JudgeSystemError{}
-	mi := &file_judge_v1_judge_proto_msgTypes[18]
+	mi := &file_judge_v1_judge_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1322,7 +1390,7 @@ func (x *JudgeSystemError) String() string {
 func (*JudgeSystemError) ProtoMessage() {}
 
 func (x *JudgeSystemError) ProtoReflect() protoreflect.Message {
-	mi := &file_judge_v1_judge_proto_msgTypes[18]
+	mi := &file_judge_v1_judge_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1335,7 +1403,7 @@ func (x *JudgeSystemError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JudgeSystemError.ProtoReflect.Descriptor instead.
 func (*JudgeSystemError) Descriptor() ([]byte, []int) {
-	return file_judge_v1_judge_proto_rawDescGZIP(), []int{18}
+	return file_judge_v1_judge_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *JudgeSystemError) GetErrorMessage() string {
@@ -1349,7 +1417,7 @@ var File_judge_v1_judge_proto protoreflect.FileDescriptor
 
 const file_judge_v1_judge_proto_rawDesc = "" +
 	"\n" +
-	"\x14judge/v1/judge.proto\x12\fjot.judge.v1\"\xc5\x04\n" +
+	"\x14judge/v1/judge.proto\x12\fjot.judge.v1\"\x88\x05\n" +
 	"\fJudgeRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\x03R\trequestId\x12#\n" +
@@ -1364,7 +1432,8 @@ const file_judge_v1_judge_proto_rawDesc = "" +
 	"\x1abuild_artifact_bytes_limit\x18\b \x01(\x04R\x17buildArtifactBytesLimit\x126\n" +
 	"\x17instruction_count_limit\x18\t \x01(\x04R\x15instructionCountLimit\x12,\n" +
 	"\x12memory_bytes_limit\x18\n" +
-	" \x01(\x04R\x10memoryBytesLimit\x1aX\n" +
+	" \x01(\x04R\x10memoryBytesLimit\x12A\n" +
+	"\x1doutput_bytes_limit_multiplier\x18\v \x01(\x02R\x1aoutputBytesLimitMultiplier\x1aX\n" +
 	"\x10SubproblemsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x03R\x03key\x12.\n" +
 	"\x05value\x18\x02 \x01(\v2\x18.jot.judge.v1.SubproblemR\x05value:\x028\x01\"\xcc\x01\n" +
@@ -1404,12 +1473,13 @@ const file_judge_v1_judge_proto_rawDesc = "" +
 	"\x13subproblem_verdicts\x18\x01 \x03(\v23.jot.judge.v1.JudgeComplete.SubproblemVerdictsEntryR\x12subproblemVerdicts\x1af\n" +
 	"\x17SubproblemVerdictsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x03R\x03key\x125\n" +
-	"\x05value\x18\x02 \x01(\v2\x1f.jot.judge.v1.SubproblemVerdictR\x05value:\x028\x01\"\x9f\x03\n" +
+	"\x05value\x18\x02 \x01(\v2\x1f.jot.judge.v1.SubproblemVerdictR\x05value:\x028\x01\"\xfb\x03\n" +
 	"\x11SubproblemVerdict\x12;\n" +
 	"\acorrect\x18\x01 \x01(\v2\x1f.jot.judge.v1.SubproblemCorrectH\x00R\acorrect\x12H\n" +
 	"\fwrong_answer\x18\x02 \x01(\v2#.jot.judge.v1.SubproblemWrongAnswerH\x00R\vwrongAnswer\x12M\n" +
 	"\x13time_limit_exceeded\x18\x03 \x01(\v2\x1b.jot.judge.v1.SubproblemTLEH\x00R\x11timeLimitExceeded\x12Q\n" +
-	"\x15memory_limit_exceeded\x18\x04 \x01(\v2\x1b.jot.judge.v1.SubproblemMLEH\x00R\x13memoryLimitExceeded\x12K\n" +
+	"\x15memory_limit_exceeded\x18\x04 \x01(\v2\x1b.jot.judge.v1.SubproblemMLEH\x00R\x13memoryLimitExceeded\x12Z\n" +
+	"\x1aoutput_size_limit_exceeded\x18\x06 \x01(\v2\x1b.jot.judge.v1.SubproblemOLEH\x00R\x17outputSizeLimitExceeded\x12K\n" +
 	"\rruntime_error\x18\x05 \x01(\v2$.jot.judge.v1.SubproblemRuntimeErrorH\x00R\fruntimeErrorB\x14\n" +
 	"\x12subproblem_verdict\"\x81\x01\n" +
 	"\x11SubproblemCorrect\x12/\n" +
@@ -1419,7 +1489,9 @@ const file_judge_v1_judge_proto_rawDesc = "" +
 	"\rSubproblemTLE\x122\n" +
 	"\x15max_instruction_count\x18\x01 \x01(\x04R\x13maxInstructionCount\"9\n" +
 	"\rSubproblemMLE\x12(\n" +
-	"\x10max_memory_bytes\x18\x01 \x01(\x04R\x0emaxMemoryBytes\"=\n" +
+	"\x10max_memory_bytes\x18\x01 \x01(\x04R\x0emaxMemoryBytes\"9\n" +
+	"\rSubproblemOLE\x12(\n" +
+	"\x10max_output_bytes\x18\x01 \x01(\x04R\x0emaxOutputBytes\"=\n" +
 	"\x16SubproblemRuntimeError\x12#\n" +
 	"\rerror_message\x18\x01 \x01(\tR\ferrorMessage\"F\n" +
 	"\x11JudgeCompileError\x121\n" +
@@ -1457,7 +1529,7 @@ func file_judge_v1_judge_proto_rawDescGZIP() []byte {
 }
 
 var file_judge_v1_judge_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_judge_v1_judge_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_judge_v1_judge_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_judge_v1_judge_proto_goTypes = []any{
 	(TestcaseOrigin)(0),               // 0: jot.judge.v1.TestcaseOrigin
 	(Checker)(0),                      // 1: jot.judge.v1.Checker
@@ -1476,16 +1548,17 @@ var file_judge_v1_judge_proto_goTypes = []any{
 	(*SubproblemWrongAnswer)(nil),     // 14: jot.judge.v1.SubproblemWrongAnswer
 	(*SubproblemTLE)(nil),             // 15: jot.judge.v1.SubproblemTLE
 	(*SubproblemMLE)(nil),             // 16: jot.judge.v1.SubproblemMLE
-	(*SubproblemRuntimeError)(nil),    // 17: jot.judge.v1.SubproblemRuntimeError
-	(*JudgeCompileError)(nil),         // 18: jot.judge.v1.JudgeCompileError
-	(*JudgeCompileTLE)(nil),           // 19: jot.judge.v1.JudgeCompileTLE
-	(*JudgeCompileBLE)(nil),           // 20: jot.judge.v1.JudgeCompileBLE
-	(*JudgeSystemError)(nil),          // 21: jot.judge.v1.JudgeSystemError
-	nil,                               // 22: jot.judge.v1.JudgeRequest.SubproblemsEntry
-	nil,                               // 23: jot.judge.v1.JudgeComplete.SubproblemVerdictsEntry
+	(*SubproblemOLE)(nil),             // 17: jot.judge.v1.SubproblemOLE
+	(*SubproblemRuntimeError)(nil),    // 18: jot.judge.v1.SubproblemRuntimeError
+	(*JudgeCompileError)(nil),         // 19: jot.judge.v1.JudgeCompileError
+	(*JudgeCompileTLE)(nil),           // 20: jot.judge.v1.JudgeCompileTLE
+	(*JudgeCompileBLE)(nil),           // 21: jot.judge.v1.JudgeCompileBLE
+	(*JudgeSystemError)(nil),          // 22: jot.judge.v1.JudgeSystemError
+	nil,                               // 23: jot.judge.v1.JudgeRequest.SubproblemsEntry
+	nil,                               // 24: jot.judge.v1.JudgeComplete.SubproblemVerdictsEntry
 }
 var file_judge_v1_judge_proto_depIdxs = []int32{
-	22, // 0: jot.judge.v1.JudgeRequest.subproblems:type_name -> jot.judge.v1.JudgeRequest.SubproblemsEntry
+	23, // 0: jot.judge.v1.JudgeRequest.subproblems:type_name -> jot.judge.v1.JudgeRequest.SubproblemsEntry
 	2,  // 1: jot.judge.v1.JudgeRequest.language:type_name -> jot.judge.v1.Language
 	0,  // 2: jot.judge.v1.Subproblem.testcase_origin:type_name -> jot.judge.v1.TestcaseOrigin
 	1,  // 3: jot.judge.v1.Subproblem.checker:type_name -> jot.judge.v1.Checker
@@ -1495,25 +1568,26 @@ var file_judge_v1_judge_proto_depIdxs = []int32{
 	9,  // 7: jot.judge.v1.JudgeEvent.running:type_name -> jot.judge.v1.JudgeRunning
 	10, // 8: jot.judge.v1.JudgeEvent.result:type_name -> jot.judge.v1.JudgeResult
 	11, // 9: jot.judge.v1.JudgeResult.complete:type_name -> jot.judge.v1.JudgeComplete
-	18, // 10: jot.judge.v1.JudgeResult.compile_error:type_name -> jot.judge.v1.JudgeCompileError
-	19, // 11: jot.judge.v1.JudgeResult.compile_tle:type_name -> jot.judge.v1.JudgeCompileTLE
-	20, // 12: jot.judge.v1.JudgeResult.compile_ble:type_name -> jot.judge.v1.JudgeCompileBLE
-	21, // 13: jot.judge.v1.JudgeResult.system_error:type_name -> jot.judge.v1.JudgeSystemError
-	23, // 14: jot.judge.v1.JudgeComplete.subproblem_verdicts:type_name -> jot.judge.v1.JudgeComplete.SubproblemVerdictsEntry
+	19, // 10: jot.judge.v1.JudgeResult.compile_error:type_name -> jot.judge.v1.JudgeCompileError
+	20, // 11: jot.judge.v1.JudgeResult.compile_tle:type_name -> jot.judge.v1.JudgeCompileTLE
+	21, // 12: jot.judge.v1.JudgeResult.compile_ble:type_name -> jot.judge.v1.JudgeCompileBLE
+	22, // 13: jot.judge.v1.JudgeResult.system_error:type_name -> jot.judge.v1.JudgeSystemError
+	24, // 14: jot.judge.v1.JudgeComplete.subproblem_verdicts:type_name -> jot.judge.v1.JudgeComplete.SubproblemVerdictsEntry
 	13, // 15: jot.judge.v1.SubproblemVerdict.correct:type_name -> jot.judge.v1.SubproblemCorrect
 	14, // 16: jot.judge.v1.SubproblemVerdict.wrong_answer:type_name -> jot.judge.v1.SubproblemWrongAnswer
 	15, // 17: jot.judge.v1.SubproblemVerdict.time_limit_exceeded:type_name -> jot.judge.v1.SubproblemTLE
 	16, // 18: jot.judge.v1.SubproblemVerdict.memory_limit_exceeded:type_name -> jot.judge.v1.SubproblemMLE
-	17, // 19: jot.judge.v1.SubproblemVerdict.runtime_error:type_name -> jot.judge.v1.SubproblemRuntimeError
-	4,  // 20: jot.judge.v1.JudgeRequest.SubproblemsEntry.value:type_name -> jot.judge.v1.Subproblem
-	12, // 21: jot.judge.v1.JudgeComplete.SubproblemVerdictsEntry.value:type_name -> jot.judge.v1.SubproblemVerdict
-	3,  // 22: jot.judge.v1.JudgeService.Judge:input_type -> jot.judge.v1.JudgeRequest
-	5,  // 23: jot.judge.v1.JudgeService.Judge:output_type -> jot.judge.v1.JudgeEvent
-	23, // [23:24] is the sub-list for method output_type
-	22, // [22:23] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	17, // 19: jot.judge.v1.SubproblemVerdict.output_size_limit_exceeded:type_name -> jot.judge.v1.SubproblemOLE
+	18, // 20: jot.judge.v1.SubproblemVerdict.runtime_error:type_name -> jot.judge.v1.SubproblemRuntimeError
+	4,  // 21: jot.judge.v1.JudgeRequest.SubproblemsEntry.value:type_name -> jot.judge.v1.Subproblem
+	12, // 22: jot.judge.v1.JudgeComplete.SubproblemVerdictsEntry.value:type_name -> jot.judge.v1.SubproblemVerdict
+	3,  // 23: jot.judge.v1.JudgeService.Judge:input_type -> jot.judge.v1.JudgeRequest
+	5,  // 24: jot.judge.v1.JudgeService.Judge:output_type -> jot.judge.v1.JudgeEvent
+	24, // [24:25] is the sub-list for method output_type
+	23, // [23:24] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_judge_v1_judge_proto_init() }
@@ -1540,6 +1614,7 @@ func file_judge_v1_judge_proto_init() {
 		(*SubproblemVerdict_WrongAnswer)(nil),
 		(*SubproblemVerdict_TimeLimitExceeded)(nil),
 		(*SubproblemVerdict_MemoryLimitExceeded)(nil),
+		(*SubproblemVerdict_OutputSizeLimitExceeded)(nil),
 		(*SubproblemVerdict_RuntimeError)(nil),
 	}
 	type x struct{}
@@ -1548,7 +1623,7 @@ func file_judge_v1_judge_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_judge_v1_judge_proto_rawDesc), len(file_judge_v1_judge_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   21,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
