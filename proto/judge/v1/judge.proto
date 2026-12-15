@@ -28,14 +28,27 @@ message Subproblem {
   TestcaseOrigin testcase_origin = 2;
   string testcase_url = 3;
   Checker checker = 4;
+  string checker_url = 5; // Optional: used only when checker is WASM or NATIVE.
 }
 
 enum TestcaseOrigin {
   HTTPS = 0;
 }
 
+// Support every checkers in Codeforces Polygon.
 enum Checker {
   LCMP = 0;
+  FCMP = 1;
+  HCMP = 2;
+  NCMP = 3;
+  NYESNO = 4;
+  RCMP4 = 5;
+  RCMP6 = 6;
+  RCMP9 = 7;
+  WCMP = 8;
+  YESNO = 9;
+  WASM = 10;
+  NATIVE = 11;
 }
 
 enum Language {

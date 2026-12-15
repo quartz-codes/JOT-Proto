@@ -5,63 +5,66 @@ pub struct JudgeRequest {
     /// Set by the backend to correlate the request, stream, and logs.
     ///
     /// Unique ID for each Judge request. Must match JudgeEvent.request_id in the response.
-    #[prost(int64, tag = "1")]
+    #[prost(int64, tag="1")]
     pub request_id: i64,
     /// Unique ID for each submission. A single submission can be judged multiple times due to rejudging. Must match JudgeEvent.submission_id in the response.
-    #[prost(int64, tag = "2")]
+    #[prost(int64, tag="2")]
     pub submission_id: i64,
-    #[prost(int64, tag = "3")]
+    #[prost(int64, tag="3")]
     pub problem_id: i64,
-    #[prost(map = "int64, message", tag = "4")]
+    #[prost(map="int64, message", tag="4")]
     pub subproblems: ::std::collections::HashMap<i64, Subproblem>,
-    #[prost(enumeration = "Language", tag = "5")]
+    #[prost(enumeration="Language", tag="5")]
     pub language: i32,
-    #[prost(string, tag = "6")]
+    #[prost(string, tag="6")]
     pub source_code: ::prost::alloc::string::String,
-    #[prost(uint64, tag = "7")]
+    #[prost(uint64, tag="7")]
     pub compile_time_ms_limit: u64,
-    #[prost(uint64, tag = "8")]
+    #[prost(uint64, tag="8")]
     pub build_artifact_bytes_limit: u64,
-    #[prost(uint64, tag = "9")]
+    #[prost(uint64, tag="9")]
     pub instruction_count_limit: u64,
-    #[prost(uint64, tag = "10")]
+    #[prost(uint64, tag="10")]
     pub memory_bytes_limit: u64,
-    #[prost(float, tag = "11")]
+    #[prost(float, tag="11")]
     pub output_bytes_limit_multiplier: f32,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Subproblem {
-    #[prost(int64, tag = "1")]
+    #[prost(int64, tag="1")]
     pub subproblem_id: i64,
-    #[prost(enumeration = "TestcaseOrigin", tag = "2")]
+    #[prost(enumeration="TestcaseOrigin", tag="2")]
     pub testcase_origin: i32,
-    #[prost(string, tag = "3")]
+    #[prost(string, tag="3")]
     pub testcase_url: ::prost::alloc::string::String,
-    #[prost(enumeration = "Checker", tag = "4")]
+    #[prost(enumeration="Checker", tag="4")]
     pub checker: i32,
+    /// Optional: used only when checker is WASM or NATIVE.
+    #[prost(string, tag="5")]
+    pub checker_url: ::prost::alloc::string::String,
 }
 // Output
 
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct JudgeEvent {
-    #[prost(int64, tag = "1")]
+    #[prost(int64, tag="1")]
     pub request_id: i64,
-    #[prost(oneof = "judge_event::Payload", tags = "2, 3, 4, 5, 6")]
+    #[prost(oneof="judge_event::Payload", tags="2, 3, 4, 5, 6")]
     pub payload: ::core::option::Option<judge_event::Payload>,
 }
 /// Nested message and enum types in `JudgeEvent`.
 pub mod judge_event {
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Payload {
-        #[prost(message, tag = "2")]
+        #[prost(message, tag="2")]
         Received(super::JudgeReceived),
-        #[prost(message, tag = "3")]
+        #[prost(message, tag="3")]
         Compiling(super::JudgeCompiling),
-        #[prost(message, tag = "4")]
+        #[prost(message, tag="4")]
         TestcasesDownloading(super::JudgeTestcasesDownloading),
-        #[prost(message, tag = "5")]
+        #[prost(message, tag="5")]
         Running(super::JudgeRunning),
-        #[prost(message, tag = "6")]
+        #[prost(message, tag="6")]
         Result(super::JudgeResult),
     }
 }
@@ -76,65 +79,65 @@ pub struct JudgeTestcasesDownloading {
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct JudgeRunning {
-    #[prost(uint32, tag = "1")]
+    #[prost(uint32, tag="1")]
     pub completed_cases: u32,
-    #[prost(uint32, tag = "2")]
+    #[prost(uint32, tag="2")]
     pub total_cases: u32,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct JudgeResult {
-    #[prost(oneof = "judge_result::Verdict", tags = "1, 2, 3, 4, 5")]
+    #[prost(oneof="judge_result::Verdict", tags="1, 2, 3, 4, 5")]
     pub verdict: ::core::option::Option<judge_result::Verdict>,
 }
 /// Nested message and enum types in `JudgeResult`.
 pub mod judge_result {
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Verdict {
-        #[prost(message, tag = "1")]
+        #[prost(message, tag="1")]
         Complete(super::JudgeComplete),
-        #[prost(message, tag = "2")]
+        #[prost(message, tag="2")]
         CompileError(super::JudgeCompileError),
-        #[prost(message, tag = "3")]
+        #[prost(message, tag="3")]
         CompileTle(super::JudgeCompileTle),
-        #[prost(message, tag = "4")]
+        #[prost(message, tag="4")]
         CompileBle(super::JudgeCompileBle),
-        #[prost(message, tag = "5")]
+        #[prost(message, tag="5")]
         SystemError(super::JudgeSystemError),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct JudgeComplete {
-    #[prost(map = "int64, message", tag = "1")]
+    #[prost(map="int64, message", tag="1")]
     pub subproblem_verdicts: ::std::collections::HashMap<i64, SubproblemVerdict>,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubproblemVerdict {
-    #[prost(oneof = "subproblem_verdict::SubproblemVerdict", tags = "1, 2, 3, 4, 6, 5")]
+    #[prost(oneof="subproblem_verdict::SubproblemVerdict", tags="1, 2, 3, 4, 6, 5")]
     pub subproblem_verdict: ::core::option::Option<subproblem_verdict::SubproblemVerdict>,
 }
 /// Nested message and enum types in `SubproblemVerdict`.
 pub mod subproblem_verdict {
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum SubproblemVerdict {
-        #[prost(message, tag = "1")]
+        #[prost(message, tag="1")]
         Correct(super::SubproblemCorrect),
-        #[prost(message, tag = "2")]
+        #[prost(message, tag="2")]
         WrongAnswer(super::SubproblemWrongAnswer),
-        #[prost(message, tag = "3")]
+        #[prost(message, tag="3")]
         TimeLimitExceeded(super::SubproblemTle),
-        #[prost(message, tag = "4")]
+        #[prost(message, tag="4")]
         MemoryLimitExceeded(super::SubproblemMle),
-        #[prost(message, tag = "6")]
+        #[prost(message, tag="6")]
         OutputSizeLimitExceeded(super::SubproblemOle),
-        #[prost(message, tag = "5")]
+        #[prost(message, tag="5")]
         RuntimeError(super::SubproblemRuntimeError),
     }
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubproblemCorrect {
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub max_memory_byte_used: u64,
-    #[prost(uint64, tag = "2")]
+    #[prost(uint64, tag="2")]
     pub max_instruction_count_used: u64,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
@@ -142,42 +145,42 @@ pub struct SubproblemWrongAnswer {
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubproblemTle {
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub max_instruction_count: u64,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubproblemMle {
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub max_memory_bytes: u64,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubproblemOle {
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub max_output_bytes: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubproblemRuntimeError {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub error_message: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct JudgeCompileError {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub compiler_diagnostics: ::prost::alloc::string::String,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct JudgeCompileTle {
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub max_compile_time_ms: u64,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct JudgeCompileBle {
-    #[prost(uint64, tag = "1")]
+    #[prost(uint64, tag="1")]
     pub max_build_artifact_bytes: u64,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct JudgeSystemError {
-    #[prost(string, tag = "1")]
+    #[prost(string, tag="1")]
     pub error_message: ::prost::alloc::string::String,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -203,10 +206,22 @@ impl TestcaseOrigin {
         }
     }
 }
+/// Support every checkers in Codeforces Polygon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Checker {
     Lcmp = 0,
+    Fcmp = 1,
+    Hcmp = 2,
+    Ncmp = 3,
+    Nyesno = 4,
+    Rcmp4 = 5,
+    Rcmp6 = 6,
+    Rcmp9 = 7,
+    Wcmp = 8,
+    Yesno = 9,
+    Wasm = 10,
+    Native = 11,
 }
 impl Checker {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -216,12 +231,34 @@ impl Checker {
     pub fn as_str_name(&self) -> &'static str {
         match self {
             Self::Lcmp => "LCMP",
+            Self::Fcmp => "FCMP",
+            Self::Hcmp => "HCMP",
+            Self::Ncmp => "NCMP",
+            Self::Nyesno => "NYESNO",
+            Self::Rcmp4 => "RCMP4",
+            Self::Rcmp6 => "RCMP6",
+            Self::Rcmp9 => "RCMP9",
+            Self::Wcmp => "WCMP",
+            Self::Yesno => "YESNO",
+            Self::Wasm => "WASM",
+            Self::Native => "NATIVE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
     pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
         match value {
             "LCMP" => Some(Self::Lcmp),
+            "FCMP" => Some(Self::Fcmp),
+            "HCMP" => Some(Self::Hcmp),
+            "NCMP" => Some(Self::Ncmp),
+            "NYESNO" => Some(Self::Nyesno),
+            "RCMP4" => Some(Self::Rcmp4),
+            "RCMP6" => Some(Self::Rcmp6),
+            "RCMP9" => Some(Self::Rcmp9),
+            "WCMP" => Some(Self::Wcmp),
+            "YESNO" => Some(Self::Yesno),
+            "WASM" => Some(Self::Wasm),
+            "NATIVE" => Some(Self::Native),
             _ => None,
         }
     }
